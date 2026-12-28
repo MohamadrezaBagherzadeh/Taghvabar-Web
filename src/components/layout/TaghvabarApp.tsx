@@ -45,6 +45,30 @@ interface TaghvabarAppProps {
   initialNeedsSetup?: boolean;
 }
 
+const BASE_WAYBILL_NUMBER = 1000;
+
+function extractWaybillNumberValue(raw: string): number | null {
+  const normalized = (raw || '')
+    .trim()
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const matches = normalized.match(/\d+/g);
+  if (!matches || matches.length === 0) return null;
+  const parsed = parseInt(matches[matches.length - 1], 10);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function computeLastWaybillFromList(list: BarnamehData[]): number {
+  let maxNum: number | null = null;
+  for (const item of list) {
+    const parsed = extractWaybillNumberValue(item.base?.waybill_number || '');
+    if (parsed !== null && (maxNum === null || parsed > maxNum)) {
+      maxNum = parsed;
+    }
+  }
+  return maxNum ?? BASE_WAYBILL_NUMBER;
+}
+
 export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
   const [activePage, setActivePage] = useState<PageId>('register');
 
@@ -107,6 +131,7 @@ export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
       try {
         const list = await apiClient.getBarnamehs();
         setBarnamehs(list);
+        setLastWaybillNumber(computeLastWaybillFromList(list));
         if (notify) showToast('لیست با موفقیت بروزرسانی شد', 'success');
       } catch {
         showToast('خطا در دریافت لیست بارنامه‌ها', 'error');
@@ -204,7 +229,7 @@ export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
   const applyBootstrapData = useCallback(
     (data: BootstrapPayload, userRole: AuthUser['role']) => {
       setSettings(data.settings);
-      setLastWaybillNumber(data.lastWaybillNumber);
+      setLastWaybillNumber(computeLastWaybillFromList(data.barnamehs));
       setSenders(data.senders);
       setDrivers(data.drivers);
       setRecivers(data.recivers);
@@ -711,10 +736,16 @@ export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
                     prev.some((d) => d.id === driver.id) ? prev : [driver, ...prev]
                   )
                 }
-                onBarnamehAdded={(b) => setBarnamehs((prev) => [b, ...prev])}
-                onBarnamehUpdated={(b) =>
-                  setBarnamehs((prev) => prev.map((item) => (item.id === b.id ? b : item)))
-                }
+                onBarnamehAdded={(b) => {
+                  const next = [b, ...barnamehs];
+                  setBarnamehs(next);
+                  setLastWaybillNumber(computeLastWaybillFromList(next));
+                }}
+                onBarnamehUpdated={(b) => {
+                  const next = barnamehs.map((item) => (item.id === b.id ? b : item));
+                  setBarnamehs(next);
+                  setLastWaybillNumber(computeLastWaybillFromList(next));
+                }}
                 onLastWaybillChanged={setLastWaybillNumber}
                 onPrint={handlePrint}
                 showToast={showToast}
@@ -735,9 +766,11 @@ export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
                   setEditingBarnameh(null);
                   setActivePage('register');
                 }}
-                onDeleted={(id) =>
-                  setBarnamehs((prev) => prev.filter((item) => item.id !== id))
-                }
+                onDeleted={(id) => {
+                  const next = barnamehs.filter((item) => item.id !== id);
+                  setBarnamehs(next);
+                  setLastWaybillNumber(computeLastWaybillFromList(next));
+                }}
                 showToast={showToast}
               />
             )}

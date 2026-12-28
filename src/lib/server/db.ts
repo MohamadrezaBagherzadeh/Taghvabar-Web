@@ -319,13 +319,39 @@ function asRecord(val: unknown): Record<string, unknown> {
     : {};
 }
 
+function extractWaybillNumericValue(raw: string): number | null {
+  const normalized = normalizeDigitsForMatch(raw || '');
+  const matches = normalized.match(/\d+/g);
+  if (!matches || matches.length === 0) return null;
+  const parsed = parseInt(matches[matches.length - 1], 10);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function computeMaxWaybillNumberFromDb(db: Database.Database): number | null {
+  const rows = db.prepare('SELECT waybill_number FROM barnamehs').all() as Array<{
+    waybill_number: string;
+  }>;
+  let maxNum: number | null = null;
+  for (const row of rows) {
+    const parsed = extractWaybillNumericValue(row.waybill_number);
+    if (parsed !== null && (maxNum === null || parsed > maxNum)) {
+      maxNum = parsed;
+    }
+  }
+  return maxNum;
+}
+
+function syncLastWaybillSetting(db: Database.Database): number {
+  const lastNum = computeMaxWaybillNumberFromDb(db) ?? DEFAULT_LAST_WAYBILL_NUMBER;
+  db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('last_waybill_number', ?)").run(
+    String(lastNum)
+  );
+  return lastNum;
+}
+
 export function getLastWaybillNumber(): number {
   const db = getSqliteDb();
-  const row = db
-    .prepare("SELECT value FROM settings WHERE key = 'last_waybill_number'")
-    .get() as { value: string } | undefined;
-  const parsed = row ? parseInt(row.value, 10) : NaN;
-  return Number.isNaN(parsed) ? DEFAULT_LAST_WAYBILL_NUMBER : parsed;
+  return computeMaxWaybillNumberFromDb(db) ?? DEFAULT_LAST_WAYBILL_NUMBER;
 }
 
 export function getAllSettingsState(): SettingsState {
@@ -336,8 +362,7 @@ export function getAllSettingsState(): SettingsState {
   }>;
 
   const map = new Map<string, string>(rows.map((r) => [r.key, r.value]));
-  const lastStored = parseInt(map.get('last_waybill_number') || '', 10);
-  const lastNum = Number.isNaN(lastStored) ? DEFAULT_LAST_WAYBILL_NUMBER : lastStored;
+  const lastNum = computeMaxWaybillNumberFromDb(db) ?? DEFAULT_LAST_WAYBILL_NUMBER;
 
   return {
     phone_1: map.get('phone_1') ?? DEFAULT_SETTINGS.phone_1,
@@ -559,16 +584,6 @@ export function listBarnamehs(order: 'asc' | 'desc' = 'asc'): BarnamehRecord[] {
   return rows.map(mapBarnamehRow);
 }
 
-function updateLastWaybillIfGreater(db: Database.Database, waybillNumber: string) {
-  const parsedNum = parseInt(waybillNumber, 10);
-  if (Number.isNaN(parsedNum)) return;
-  const currentLast = getLastWaybillNumber();
-  if (parsedNum > currentLast) {
-    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('last_waybill_number', ?)").run(
-      String(parsedNum)
-    );
-  }
-}
 
 function ensureSenderExistsTx(
   db: Database.Database,
@@ -785,7 +800,7 @@ export function createBarnamehInDb(
         JSON.stringify(data.payment ?? {})
       );
 
-    updateLastWaybillIfGreater(db, waybillNumber);
+    syncLastWaybillSetting(db);
 
     const addedSender = ensureSenderExistsTx(db, senderObj);
     const addedReciver = ensureReciverExistsTx(db, reciverObj);
@@ -838,7 +853,7 @@ export function updateBarnamehInDb(
       id
     );
 
-    updateLastWaybillIfGreater(db, waybillNumber);
+    syncLastWaybillSetting(db);
 
     return {
       status: STATUS.UPDATE_BARNAMEH_SUCCESS,
@@ -849,8 +864,14 @@ export function updateBarnamehInDb(
 
 export function deleteBarnamehInDb(id: number): boolean {
   const db = getSqliteDb();
-  const res = db.prepare('DELETE FROM barnamehs WHERE id = ?').run(id);
-  return res.changes > 0;
+  return db.transaction(() => {
+    const res = db.prepare('DELETE FROM barnamehs WHERE id = ?').run(id);
+    if (res.changes > 0) {
+      syncLastWaybillSetting(db);
+      return true;
+    }
+    return false;
+  })();
 }
 
 // --- Drivers ---

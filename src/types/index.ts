@@ -1,4 +1,4 @@
-export const APP_VERSION = `v${process.env.NEXT_PUBLIC_APP_VERSION || '1.3.2'}`;
+export const APP_VERSION = `v${process.env.NEXT_PUBLIC_APP_VERSION || '1.3.3'}`;
 export const DEFAULT_INSURANCE_NAME = 'بیمه ایران';
 export const DEFAULT_CONTRACT_NUMBER = '5122/6007/1403/1';
 export const DEFAULT_WAYBILL_NUMBER = '1000';

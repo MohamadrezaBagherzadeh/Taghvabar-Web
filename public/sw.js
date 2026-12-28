@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taghvabar-pwa-v1.3.2';
+const CACHE_NAME = 'taghvabar-pwa-v1.3.3';
 const PRECACHE_URLS = [
   '/offline.html',
   '/icon.svg',

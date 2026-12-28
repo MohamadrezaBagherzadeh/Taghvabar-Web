@@ -105,28 +105,26 @@ export const WaybillA5Sheet: React.FC<WaybillA5SheetProps> = ({
               مشخصات فرستنده
             </div>
             <div className="px-2.5 py-1.5 space-y-1 text-[10px] leading-[1.45]">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">نام و نام خانوادگی: </span>
-                  <span className="font-bold text-[#111827]">{data.sender.name || '---'}</span>
-                </div>
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">کدملی: </span>
-                  <span className="font-num font-bold text-[#111827]">
+              <div className="truncate leading-[1.5]">
+                <span className="text-[#374151] font-medium">نام و نام خانوادگی: </span>
+                <span className="font-bold text-[#111827]">{data.sender.name || '---'}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[#CBD5E1] leading-tight">
+                <div className="truncate">
+                  <span className="text-[#374151] font-medium block text-[8.5px]">کدملی</span>
+                  <span className="font-num font-bold text-[#111827] text-[9.5px]">
                     {data.sender.codemeli || '---'}
                   </span>
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#CBD5E1]">
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">تلفن: </span>
-                  <span className="font-num font-bold text-[#111827]" dir="ltr">
+                <div className="truncate">
+                  <span className="text-[#374151] font-medium block text-[8.5px]">تلفن</span>
+                  <span className="font-num font-bold text-[#111827] text-[9.5px] inline-block" dir="ltr">
                     {data.sender.phone || '---'}
                   </span>
                 </div>
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">کدپستی: </span>
-                  <span className="font-num font-bold text-[#111827]">
+                <div className="truncate">
+                  <span className="text-[#374151] font-medium block text-[8.5px]">کدپستی</span>
+                  <span className="font-num font-bold text-[#111827] text-[9.5px]">
                     {data.sender.postal_code || '---'}
                   </span>
                 </div>
@@ -148,28 +146,26 @@ export const WaybillA5Sheet: React.FC<WaybillA5SheetProps> = ({
               مشخصات گیرنده
             </div>
             <div className="px-2.5 py-1.5 space-y-1 text-[10px] leading-[1.45]">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">نام و نام خانوادگی: </span>
-                  <span className="font-bold text-[#111827]">{data.reciver.name || '---'}</span>
-                </div>
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">کدملی: </span>
-                  <span className="font-num font-bold text-[#111827]">
+              <div className="truncate leading-[1.5]">
+                <span className="text-[#374151] font-medium">نام و نام خانوادگی: </span>
+                <span className="font-bold text-[#111827]">{data.reciver.name || '---'}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[#CBD5E1] leading-tight">
+                <div className="truncate">
+                  <span className="text-[#374151] font-medium block text-[8.5px]">کدملی</span>
+                  <span className="font-num font-bold text-[#111827] text-[9.5px]">
                     {data.reciver.codemeli || '---'}
                   </span>
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#CBD5E1]">
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">تلفن: </span>
-                  <span className="font-num font-bold text-[#111827]" dir="ltr">
+                <div className="truncate">
+                  <span className="text-[#374151] font-medium block text-[8.5px]">تلفن</span>
+                  <span className="font-num font-bold text-[#111827] text-[9.5px] inline-block" dir="ltr">
                     {data.reciver.phone || '---'}
                   </span>
                 </div>
-                <div className="truncate leading-[1.5]">
-                  <span className="text-[#374151] font-medium">کدپستی: </span>
-                  <span className="font-num font-bold text-[#111827]">
+                <div className="truncate">
+                  <span className="text-[#374151] font-medium block text-[8.5px]">کدپستی</span>
+                  <span className="font-num font-bold text-[#111827] text-[9.5px]">
                     {data.reciver.postal_code || '---'}
                   </span>
                 </div>
