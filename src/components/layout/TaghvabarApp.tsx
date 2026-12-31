@@ -5,6 +5,8 @@ import {
   APP_VERSION,
   AuthUser,
   BarnamehData,
+  DEFAULT_COMPANY_SUBTITLE,
+  DEFAULT_COMPANY_TITLE,
   DEFAULT_CONTRACT_NUMBER,
   DriverVehicleData,
   InsurancePolicy,
@@ -83,6 +85,8 @@ export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
     phone_1: '',
     phone_2: '',
     phone_3: '',
+    company_title: DEFAULT_COMPANY_TITLE,
+    company_subtitle: DEFAULT_COMPANY_SUBTITLE,
     contract_number: DEFAULT_CONTRACT_NUMBER,
     last_waybill_number: '1001',
   });
@@ -219,6 +223,8 @@ export function TaghvabarApp({ initialNeedsSetup = false }: TaghvabarAppProps) {
       phone_1: '',
       phone_2: '',
       phone_3: '',
+      company_title: DEFAULT_COMPANY_TITLE,
+      company_subtitle: DEFAULT_COMPANY_SUBTITLE,
       contract_number: DEFAULT_CONTRACT_NUMBER,
       last_waybill_number: '1001',
     });

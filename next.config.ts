@@ -8,10 +8,6 @@ const pkg = JSON.parse(
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  agentRules: false,
-  experimental: {
-    agentUpgrade: false,
-  },
   serverExternalPackages: ['better-sqlite3'],
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,

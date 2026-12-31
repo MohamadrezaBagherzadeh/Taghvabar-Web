@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarnamehData,
+  DEFAULT_COMPANY_SUBTITLE,
+  DEFAULT_COMPANY_TITLE,
   DEFAULT_CONTRACT_NUMBER,
   DEFAULT_INSURANCE_NAME,
   DriverVehicleData,
@@ -78,6 +80,8 @@ interface FormState {
   phone_1: string;
   phone_2: string;
   phone_3: string;
+  company_title: string;
+  company_subtitle: string;
 
   sender_name: string;
   sender_phone: string;
@@ -143,6 +147,11 @@ function buildEmptyForm(
     phone_1: settings.phone_1 || '',
     phone_2: settings.phone_2 || '',
     phone_3: settings.phone_3 || '',
+    company_title: settings.company_title || DEFAULT_COMPANY_TITLE,
+    company_subtitle:
+      settings.company_subtitle !== undefined
+        ? settings.company_subtitle
+        : DEFAULT_COMPANY_SUBTITLE,
 
     sender_name: '',
     sender_phone: '',
@@ -194,6 +203,11 @@ function barnamehToForm(b: BarnamehData): FormState {
     phone_1: b.base.phone_1,
     phone_2: b.base.phone_2,
     phone_3: b.base.phone_3,
+    company_title: b.base.company_title || DEFAULT_COMPANY_TITLE,
+    company_subtitle:
+      b.base.company_subtitle !== undefined
+        ? b.base.company_subtitle
+        : DEFAULT_COMPANY_SUBTITLE,
 
     sender_name: b.sender.name,
     sender_phone: b.sender.phone,
@@ -246,6 +260,8 @@ function formToBarnameh(form: FormState): BarnamehData {
       phone_1: form.phone_1,
       phone_2: form.phone_2,
       phone_3: form.phone_3,
+      company_title: form.company_title,
+      company_subtitle: form.company_subtitle,
     },
     sender: {
       id: 0,
@@ -346,9 +362,13 @@ export const RegisterBarnamehPage: React.FC<RegisterBarnamehPageProps> = ({
   const senderBoxRef = useRef<HTMLDivElement>(null);
   const reciverBoxRef = useRef<HTMLDivElement>(null);
   const driverBoxRef = useRef<HTMLDivElement>(null);
+  const titleDirtyRef = useRef(false);
+  const subtitleDirtyRef = useRef(false);
 
   useEffect(() => {
     if (editingBarnameh) {
+      titleDirtyRef.current = false;
+      subtitleDirtyRef.current = false;
       setMode('edit');
       setView('form');
       setForm(barnamehToForm(editingBarnameh));
@@ -373,6 +393,14 @@ export const RegisterBarnamehPage: React.FC<RegisterBarnamehPageProps> = ({
         phone_1: prev.phone_1 || settings.phone_1,
         phone_2: prev.phone_2 || settings.phone_2,
         phone_3: prev.phone_3 || settings.phone_3,
+        company_title: titleDirtyRef.current
+          ? prev.company_title
+          : settings.company_title || DEFAULT_COMPANY_TITLE,
+        company_subtitle: subtitleDirtyRef.current
+          ? prev.company_subtitle
+          : settings.company_subtitle !== undefined
+            ? settings.company_subtitle
+            : DEFAULT_COMPANY_SUBTITLE,
       }));
     }
   }, [lastWaybillNumber, settings, insurancePolicies, mode, editingBarnameh]);
@@ -493,6 +521,8 @@ export const RegisterBarnamehPage: React.FC<RegisterBarnamehPageProps> = ({
   };
 
   const handleReset = async () => {
+    titleDirtyRef.current = false;
+    subtitleDirtyRef.current = false;
     setMode('new');
     setView('form');
     onClearEditing();
@@ -611,6 +641,8 @@ export const RegisterBarnamehPage: React.FC<RegisterBarnamehPageProps> = ({
       phone_1: form.phone_1,
       phone_2: form.phone_2,
       phone_3: form.phone_3,
+      company_title: form.company_title,
+      company_subtitle: form.company_subtitle,
       contract_number: form.contract_number,
     };
     onSettingsUpdated(updated);
@@ -979,6 +1011,37 @@ export const RegisterBarnamehPage: React.FC<RegisterBarnamehPageProps> = ({
                     value={form.phone_3}
                     onChange={(e) => setForm({ ...form, phone_3: e.target.value })}
                     className={`${inputClass} font-num`}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className={labelClass}>عنوان اصلی بالای بارنامه</label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={form.company_title}
+                    onChange={(e) => {
+                      titleDirtyRef.current = true;
+                      setForm({ ...form, company_title: e.target.value });
+                    }}
+                    placeholder={DEFAULT_COMPANY_TITLE}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>متن زیر عنوان بالای بارنامه</label>
+                  <input
+                    type="text"
+                    maxLength={180}
+                    value={form.company_subtitle}
+                    onChange={(e) => {
+                      subtitleDirtyRef.current = true;
+                      setForm({ ...form, company_subtitle: e.target.value });
+                    }}
+                    placeholder={DEFAULT_COMPANY_SUBTITLE}
+                    className={inputClass}
                   />
                 </div>
               </div>

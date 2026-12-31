@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BarnamehData, ToastMode } from '@/types';
+import { BarnamehData, DEFAULT_COMPANY_TITLE, ToastMode } from '@/types';
 import {
   ChevronRightIcon,
   CloseIcon,
@@ -61,25 +61,38 @@ export const BarnamehPreview: React.FC<BarnamehPreviewProps> = ({
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const exportNodeRef = useRef<HTMLDivElement>(null);
+  const printImgRef = useRef<HTMLImageElement>(null);
 
   const [fitScale, setFitScale] = useState(1);
   const [zoomMultiplier, setZoomMultiplier] = useState(1);
   const zoomMultiplierRef = useRef(1);
   const [showStamp, setShowStamp] = useState(true);
-  const [busyAction, setBusyAction] = useState<'pdf' | 'image' | 'share-image' | 'share-pdf' | null>(null);
+  const [busyAction, setBusyAction] = useState<'print' | 'pdf' | 'image' | 'share-image' | 'share-pdf' | null>(null);
+  const [printImgSrc, setPrintImgSrc] = useState<string | null>(null);
   const [showShareSheet, setShowShareSheet] = useState(false);
   const [mohrSrc, setMohrSrc] = useState('/assets/icons/mohr.jpg');
-  const [truckSrc, setTruckSrc] = useState('/assets/icons/trailer.png');
+  const [truckSrc, setTruckSrc] = useState('/assets/icons/trailer.png?v=2');
 
   useEffect(() => {
     zoomMultiplierRef.current = zoomMultiplier;
   }, [zoomMultiplier]);
 
   useEffect(() => {
+    const onAfterPrint = () => {
+      setPrintImgSrc(null);
+      setBusyAction((prev) => (prev === 'print' ? null : prev));
+    };
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => {
+      window.removeEventListener('afterprint', onAfterPrint);
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     Promise.all([
       loadAssetAsDataUrl('/assets/icons/mohr.jpg'),
-      loadAssetAsDataUrl('/assets/icons/trailer.png'),
+      loadAssetAsDataUrl('/assets/icons/trailer.png?v=2'),
     ]).then(([mohrData, truckData]) => {
       if (!active) return;
       setMohrSrc(mohrData);
@@ -230,6 +243,38 @@ export const BarnamehPreview: React.FC<BarnamehPreviewProps> = ({
     ''
   );
 
+  const handleDirectPrint = async () => {
+    if (busyAction) return;
+    setBusyAction('print');
+    try {
+      const pngDataUrl = await captureA5PngDataUrl(3);
+      setPrintImgSrc(pngDataUrl);
+
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+
+      const imgEl = printImgRef.current;
+      if (imgEl && !imgEl.complete) {
+        if (typeof imgEl.decode === 'function') {
+          await imgEl.decode().catch(() => {});
+        } else {
+          await new Promise<void>((resolve) => {
+            imgEl.onload = () => resolve();
+            imgEl.onerror = () => resolve();
+          });
+        }
+      }
+
+      onPrint();
+    } catch {
+      setPrintImgSrc(null);
+      onPrint();
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   const handleDownloadPdf = async () => {
     if (busyAction) return;
     setBusyAction('pdf');
@@ -304,7 +349,7 @@ export const BarnamehPreview: React.FC<BarnamehPreviewProps> = ({
       await nav.share({
         files: [file],
         title: `بارنامه شماره ${data.base.waybill_number || ''}`,
-        text: `بارنامه موسسه حمل و نقل تقوابار ایرانیان - شماره ${data.base.waybill_number || ''}`,
+        text: `بارنامه ${data.base.company_title?.trim() || DEFAULT_COMPANY_TITLE} - شماره ${data.base.waybill_number || ''}`,
       });
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
@@ -337,11 +382,12 @@ export const BarnamehPreview: React.FC<BarnamehPreviewProps> = ({
           )}
           <button
             type="button"
-            onClick={onPrint}
-            className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            onClick={handleDirectPrint}
+            disabled={busyAction !== null}
+            className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 px-3.5 py-2 text-xs font-bold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             <PrinterIcon className="w-4 h-4" />
-            <span>چاپ (A5 افقی)</span>
+            <span>{busyAction === 'print' ? 'آماده‌سازی چاپ...' : 'چاپ (A5 افقی)'}</span>
           </button>
           <button
             type="button"
@@ -451,7 +497,9 @@ export const BarnamehPreview: React.FC<BarnamehPreviewProps> = ({
       <div
         ref={stageRef}
         dir="ltr"
-        className="flex-1 min-h-0 overflow-auto touch-pan-x touch-pan-y overscroll-contain print-stage-wrap"
+        className={`flex-1 min-h-0 overflow-auto touch-pan-x touch-pan-y overscroll-contain print-stage-wrap ${
+          printImgSrc ? 'print-hide-when-img' : ''
+        }`}
       >
         <div className="min-w-full min-h-full w-max flex items-center justify-center p-3 pb-36 md:p-6 md:pb-6 print-stage-wrap">
           <div
@@ -497,6 +545,16 @@ export const BarnamehPreview: React.FC<BarnamehPreviewProps> = ({
           />
         </div>
       </div>
+
+      {/* Flat A5 Print Image matching PDF output (hidden on screen, full-page in print) */}
+      {printImgSrc && (
+        <img
+          ref={printImgRef}
+          src={printImgSrc}
+          alt=""
+          className="print-only-a5-img"
+        />
+      )}
 
       {/* Mobile Share Format Picker Sheet */}
       {showShareSheet && (

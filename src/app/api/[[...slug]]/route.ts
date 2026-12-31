@@ -531,6 +531,12 @@ export async function POST(req: Request, context: RouteContext) {
     if (typeof body.phone_1 === 'string') partial.phone_1 = body.phone_1;
     if (typeof body.phone_2 === 'string') partial.phone_2 = body.phone_2;
     if (typeof body.phone_3 === 'string') partial.phone_3 = body.phone_3;
+    if (typeof body.company_title === 'string') {
+      partial.company_title = body.company_title.trim().slice(0, 120);
+    }
+    if (typeof body.company_subtitle === 'string') {
+      partial.company_subtitle = body.company_subtitle.trim().slice(0, 180);
+    }
     if (typeof body.contract_number === 'string') partial.contract_number = body.contract_number;
 
     const settings = updateSettingsState(partial);

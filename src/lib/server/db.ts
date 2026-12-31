@@ -56,6 +56,8 @@ export interface SettingsState {
   phone_1: string;
   phone_2: string;
   phone_3: string;
+  company_title: string;
+  company_subtitle: string;
   contract_number: string;
   last_waybill_number: string;
 }
@@ -81,6 +83,8 @@ const DEFAULT_SETTINGS: SettingsState = {
   phone_1: '05133654410',
   phone_2: '09151112233',
   phone_3: '09301112233',
+  company_title: 'موسسه حمل و نقل تقوابار ایرانیان',
+  company_subtitle: 'ارائه دهنده خدمات حمل و نقل کالای دربستی (روباز، مسقف، یخچال دار)',
   contract_number: '5122/6007/1403/1',
   last_waybill_number: '1001',
 };
@@ -222,6 +226,8 @@ function seedInitialDataIfNeeded(db: Database.Database) {
     upsertSetting.run('phone_1', DEFAULT_SETTINGS.phone_1);
     upsertSetting.run('phone_2', DEFAULT_SETTINGS.phone_2);
     upsertSetting.run('phone_3', DEFAULT_SETTINGS.phone_3);
+    upsertSetting.run('company_title', DEFAULT_SETTINGS.company_title);
+    upsertSetting.run('company_subtitle', DEFAULT_SETTINGS.company_subtitle);
     upsertSetting.run('contract_number', DEFAULT_SETTINGS.contract_number);
     upsertSetting.run('last_waybill_number', String(DEFAULT_LAST_WAYBILL_NUMBER));
 
@@ -368,6 +374,8 @@ export function getAllSettingsState(): SettingsState {
     phone_1: map.get('phone_1') ?? DEFAULT_SETTINGS.phone_1,
     phone_2: map.get('phone_2') ?? DEFAULT_SETTINGS.phone_2,
     phone_3: map.get('phone_3') ?? DEFAULT_SETTINGS.phone_3,
+    company_title: map.get('company_title') ?? DEFAULT_SETTINGS.company_title,
+    company_subtitle: map.get('company_subtitle') ?? DEFAULT_SETTINGS.company_subtitle,
     contract_number: map.get('contract_number') ?? DEFAULT_SETTINGS.contract_number,
     last_waybill_number: String(lastNum + 1),
   };
@@ -380,6 +388,12 @@ export function updateSettingsState(partial: Partial<SettingsState>): SettingsSt
     if (typeof partial.phone_1 === 'string') upsert.run('phone_1', partial.phone_1);
     if (typeof partial.phone_2 === 'string') upsert.run('phone_2', partial.phone_2);
     if (typeof partial.phone_3 === 'string') upsert.run('phone_3', partial.phone_3);
+    if (typeof partial.company_title === 'string') {
+      upsert.run('company_title', partial.company_title);
+    }
+    if (typeof partial.company_subtitle === 'string') {
+      upsert.run('company_subtitle', partial.company_subtitle);
+    }
     if (typeof partial.contract_number === 'string') {
       upsert.run('contract_number', partial.contract_number);
     }

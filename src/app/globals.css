@@ -109,21 +109,21 @@ body {
   }
 }
 
+.print-only-a5-img {
+  display: none;
+}
+
 @media print {
   @page {
-    size: 210mm 148mm;
+    size: A5 landscape;
     margin: 0mm;
   }
 
   html,
   body {
     direction: ltr !important;
-    width: 210mm !important;
-    height: 148mm !important;
-    min-width: 210mm !important;
-    max-width: 210mm !important;
-    min-height: 148mm !important;
-    max-height: 148mm !important;
+    width: 100% !important;
+    height: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
@@ -141,12 +141,12 @@ body {
   .print-main,
   .print-stage-wrap {
     position: static !important;
-    width: 210mm !important;
-    height: 148mm !important;
-    min-width: 210mm !important;
-    max-width: 210mm !important;
-    min-height: 148mm !important;
-    max-height: 148mm !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
@@ -156,17 +156,40 @@ body {
     background: #ffffff !important;
   }
 
+  .print-stage-wrap.print-hide-when-img,
+  .print-hide-when-img {
+    display: none !important;
+  }
+
   .print-scale-box {
     position: static !important;
-    width: 210mm !important;
-    height: 148mm !important;
-    min-width: 210mm !important;
-    max-width: 210mm !important;
-    min-height: 148mm !important;
-    max-height: 148mm !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     transform: none !important;
+  }
+
+  .print-only-a5-img {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 3.5mm !important;
+    box-sizing: border-box !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: #ffffff !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
 
   .a5-sheet-print {
@@ -174,14 +197,14 @@ body {
     top: auto !important;
     left: auto !important;
     right: auto !important;
-    width: 210mm !important;
-    height: 148mm !important;
-    min-width: 210mm !important;
-    max-width: 210mm !important;
-    min-height: 148mm !important;
-    max-height: 148mm !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
     margin: 0 !important;
-    padding: 3.7mm !important;
+    padding: 7mm !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -189,7 +212,6 @@ body {
     overflow: hidden !important;
     box-sizing: border-box !important;
     background: #ffffff !important;
-    filter: grayscale(100%) contrast(1.08) !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     page-break-after: avoid !important;

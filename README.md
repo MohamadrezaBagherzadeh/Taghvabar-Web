@@ -68,7 +68,7 @@ docker compose up -d --build
 ### روش مستقیم (Docker CLI)
 
 ```bash
-docker build -t taghvabar-transport:1.3.3 .
+docker build -t taghvabar-transport:1.3.6 .
 
 mkdir -p /path/on/host/taghvabar-data
 sudo chown -R 1000:1000 /path/on/host/taghvabar-data
@@ -79,5 +79,5 @@ docker run -d \
   -p 3000:3000 \
   -v /path/on/host/taghvabar-data:/app/data \
   -e SQLITE_DB_PATH=/app/data/taghvabar.db \
-  taghvabar-transport:1.3.3
+  taghvabar-transport:1.3.6
 ```

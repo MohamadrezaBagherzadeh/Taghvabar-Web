@@ -1,7 +1,10 @@
-export const APP_VERSION = `v${process.env.NEXT_PUBLIC_APP_VERSION || '1.3.3'}`;
+export const APP_VERSION = `v${process.env.NEXT_PUBLIC_APP_VERSION || '1.3.6'}`;
 export const DEFAULT_INSURANCE_NAME = 'بیمه ایران';
 export const DEFAULT_CONTRACT_NUMBER = '5122/6007/1403/1';
 export const DEFAULT_WAYBILL_NUMBER = '1000';
+export const DEFAULT_COMPANY_TITLE = 'موسسه حمل و نقل تقوابار ایرانیان';
+export const DEFAULT_COMPANY_SUBTITLE =
+  'ارائه دهنده خدمات حمل و نقل کالای دربستی (روباز، مسقف، یخچال دار)';
 
 export const STATUS = {
   GET_BARNAMEH_SUCCESS: 'get barnameh success',
@@ -85,6 +88,8 @@ export interface BarnamehBase {
   phone_1: string;
   phone_2: string;
   phone_3: string;
+  company_title?: string;
+  company_subtitle?: string;
 }
 
 export interface BarnamehCargo {
@@ -120,6 +125,8 @@ export interface SettingData {
   phone_1: string;
   phone_2: string;
   phone_3: string;
+  company_title: string;
+  company_subtitle: string;
   contract_number: string;
   last_waybill_number: string;
 }
